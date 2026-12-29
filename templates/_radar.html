@@ -1,0 +1,18 @@
+{# Radar scope. `labels` are example domains shown as blips. #}
+{% macro radar(labels=[], label='Radar sweep') %}
+<div class="radar" role="img" aria-label="{{ label }}">
+  <svg class="radar-grid" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
+    <circle cx="50" cy="50" r="12.5"/>
+    <circle cx="50" cy="50" r="25"/>
+    <circle cx="50" cy="50" r="37.5"/>
+    <line x1="50" y1="0" x2="50" y2="100"/>
+    <line x1="0" y1="50" x2="100" y2="50"/>
+  </svg>
+  <div class="radar-sweep" aria-hidden="true"></div>
+  {% set spots = [(38, 30), (112, 26), (158, 40), (214, 22), (262, 36), (318, 18), (84, 34)] %}
+  {% for text in labels %}
+    {% set s = spots[loop.index0 % spots|length] %}
+    <span class="blip" data-angle="{{ s[0] }}" data-radius="{{ s[1] }}" aria-hidden="true">{{ text }}</span>
+  {% endfor %}
+</div>
+{% endmacro %}

@@ -129,7 +129,7 @@ def results():
                            keywords=keywords)
 
 
-@app.post("/opt-out/<profile_id>")
+@app.post("/opt-out/<path:profile_id>")
 def opt_out(profile_id):
     opted_out.add(profile_id)
     return jsonify({"status": "ok"})

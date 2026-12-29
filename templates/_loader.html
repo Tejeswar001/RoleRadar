@@ -1,0 +1,8 @@
+{% from '_radar.html' import radar %}
+<div id="loader" class="loader" hidden role="status" aria-live="polite">
+  {{ radar(label='Searching') }}
+  <div>
+    <p class="loader-title">Searching for <span data-term></span></p>
+    <p class="loader-note">Checking LinkedIn and GitHub profiles. This usually takes under a minute. <span class="loader-time" data-elapsed>0:00</span></p>
+  </div>
+</div>

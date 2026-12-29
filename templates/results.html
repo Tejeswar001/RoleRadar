@@ -1,151 +1,75 @@
 {% extends 'base.html' %}
 
-{% block title %}Expert Results - Role Radar{% endblock %}
+{% block title %}{{ domain or 'Results' }} experts – Role Radar{% endblock %}
 
 {% block content %}
-<div class="fade-in">
-    <!-- ── SEARCH SUMMARY ─────────────────────────── -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 class="text-2xl font-bold text-gray-800 mb-2">Search Results</h2>
-        <div class="flex flex-wrap gap-2 text-sm">
-            {% if domain %}
-                <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
-                    Domain: {{ domain }}
-                </span>
-            {% endif %}
-            {% if keywords %}
-                <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
-                    Keywords: {{ keywords }}
-                </span>
-            {% endif %}
-        </div>
+{% set n_linkedin = experts|selectattr('source', 'equalto', 'LinkedIn')|list|length %}
+{% set n_github = experts|selectattr('source', 'equalto', 'GitHub')|list|length %}
+
+<div class="wrap">
+  <header class="results-head">
+    <div>
+      <h1 class="page-title" data-reveal>{% if domain %}<q>{{ domain }}</q> experts{% else %}Results{% endif %}</h1>
+      <p class="results-meta">
+        <span data-count>{{ experts|length }}</span> {{ 'person' if experts|length == 1 else 'people' }} with ten or more years{% if keywords %}, matching {{ keywords }}{% endif %}.
+      </p>
+    </div>
+    <a href="/finder" class="link-back">Change search</a>
+  </header>
+
+  {% if experts %}
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter by source">
+        <button type="button" class="filter" data-filter="all" aria-pressed="true">All<span>{{ experts|length }}</span></button>
+        {% if n_linkedin %}<button type="button" class="filter" data-filter="LinkedIn" aria-pressed="false">LinkedIn<span>{{ n_linkedin }}</span></button>{% endif %}
+        {% if n_github %}<button type="button" class="filter" data-filter="GitHub" aria-pressed="false">GitHub<span>{{ n_github }}</span></button>{% endif %}
+      </div>
+      <span class="results-meta" style="font-size:var(--t-sm)">Sorted by match score</span>
     </div>
 
-    <!-- ── EXPERT CARDS ────────────────────────────── -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {% for expert in experts %}
-            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                <div class="p-6">
-                    <!-- header -->
-                    <div class="relative mb-6">
-                        <!-- name (full‑width so it wraps) -->
-                        <h3 class="text-xl font-bold text-gray-800 pr-20">
-                            {{ expert.name }}
-                        </h3>
+    <ol class="ranking">
+      {% for expert in experts %}
+        {% set contact = expert.contact or '' %}
+        {% set is_email = '@' in contact and not contact.startswith('http') %}
+        <li class="person" data-source="{{ expert.source }}" data-id="{{ expert.url or expert.name }}">
+          <span class="rank">{{ loop.index }}</span>
 
-                        {# — SOURCE BADGE — #}
-                        <span class="inline-block mt-0.5 text-xs font-medium rounded px-1.5 py-0.5
-                                    {% if expert.source == 'GitHub' %}bg-gray-100 text-gray-800
-                                    {% elif expert.source == 'LinkedIn' %}bg-blue-100 text-blue-800
-                                    {% else %}bg-green-100 text-green-800{% endif %}">
-                            {{ expert.source }}
-                        </span>
-
-                        {# — CONFIDENCE BADGE — #}
-                        <span class="absolute top-0 right-0 mt-1 mr-1 px-2 py-1 text-sm rounded-full
-                                    {% if expert.confidence >= 90 %}bg-green-100 text-green-800
-                                    {% elif expert.confidence >= 80 %}bg-blue-100 text-blue-800
-                                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
-                            {{ expert.confidence }}%<br class="md:hidden"/> Match
-                        </span>
-                    </div>
-
-                    <!-- contact + location -->
-                    <div class="space-y-2 mb-4">
-                        <!-- contact -->
-                        {% if expert.contact %}
-                            <div class="flex items-center text-gray-600">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     class="h-5 w-5 mr-2 text-indigo-500" fill="none"
-                                     viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          stroke-width="2"
-                                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                </svg>
-                                <span>{{ expert.contact }}</span>
-                            </div>
-                        {% else %}
-                            <div class="flex items-center text-gray-500 italic">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     class="h-5 w-5 mr-2 text-gray-400" fill="none"
-                                     viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          stroke-width="2"
-                                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                </svg>
-                                <span>Contact not public</span>
-                            </div>
-                        {% endif %}
-
-                        <!-- location -->
-                        {% if expert.location and expert.location != '----' %}
-                            <div class="flex items-center text-gray-600">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     class="h-5 w-5 mr-2 text-indigo-500" fill="none"
-                                     viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          stroke-width="2"
-                                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          stroke-width="2"
-                                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                <span>{{ expert.location }}</span>
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <!-- confidence bar -->
-                    <div class="mb-4">
-                        <div class="text-sm font-medium text-gray-700 mb-1">Confidence Score</div>
-                        <div class="w-full bg-gray-200 rounded-full h-2.5">
-                            <div class="h-2.5 rounded-full
-                                {% if expert.confidence >= 60 %}bg-green-500
-                                {% elif expert.confidence >= 40 %}bg-blue-500
-                                {% else %}bg-yellow-500{% endif %}"
-                                style="width: {{ expert.confidence }}%">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- actions -->
-                    <div class="flex justify-between items-center">
-                        <button class="text-indigo-600 hover:text-indigo-800 font-medium"
-                                onclick="window.open('{{ expert.github_url or expert.url }}','_blank')">
-                            View Profile
-                        </button>
-                        <button class="text-gray-500 hover:text-gray-700 text-sm border border-gray-300 rounded px-3 py-1 hover:bg-gray-50"
-                                onclick="optOut('{{ expert.id }}', this)">
-                            Opt‑Out
-                        </button>
-                    </div>
-                </div>
+          <div>
+            <h2 class="person-name">{{ expert.name }}</h2>
+            <div class="person-sub">
+              <span class="source">{{ expert.source }}</span>
+              {% if is_email %}
+                <a href="mailto:{{ contact }}">{{ contact }}</a>
+              {% elif contact %}
+                <a href="{{ contact }}" target="_blank" rel="noopener noreferrer">{{ contact|replace('https://', '')|replace('http://', '')|replace('www.', '') }}</a>
+              {% else %}
+                <span>No public contact</span>
+              {% endif %}
+              {% if expert.location and expert.location != '----' %}<span>{{ expert.location }}</span>{% endif %}
             </div>
-        {% endfor %}
-    </div>
+            {% if expert.bio %}<p class="bio">{{ expert.bio }}</p>{% endif %}
+          </div>
 
-    <!-- refine link -->
-    <div class="mt-8 text-center">
-        <a href="/finder" class="inline-flex items-center text-indigo-600 hover:text-indigo-800">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none"
-                 viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-            </svg>
-            Refine Your Search
-        </a>
+          <div class="score" title="Match score: how closely the profile fits your search">
+            <div class="score-bar" aria-hidden="true"><i style="--score: {{ expert.confidence }}"></i></div>
+            <span class="score-num" data-value="{{ expert.confidence }}">{{ expert.confidence }}</span>
+          </div>
+
+          <div class="actions">
+            {% if expert.github_url or expert.url %}
+              <a class="btn btn-sm" href="{{ expert.github_url or expert.url }}" target="_blank" rel="noopener noreferrer">Open profile</a>
+            {% endif %}
+            <button type="button" class="btn btn-quiet btn-sm" data-hide aria-label="Hide {{ expert.name }} from results">Hide</button>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <div class="empty">
+      <h2>No one with ten or more years matched{% if domain %} “{{ domain }}”{% endif %}.</h2>
+      <p>Try a broader field, or remove keywords. Each keyword narrows the LinkedIn search.</p>
+      <a href="/finder" class="btn">Search again</a>
     </div>
+  {% endif %}
 </div>
-
-<!-- ── OPT‑OUT HELPER ─────────────────────────────── -->
-<script>
-  async function optOut(id, btn){
-    // hide the card immediately
-    btn.closest('div[class*="shadow-md"]').style.display = 'none';
-    // best‑effort POST (ignore network failures)
-    try{
-      await fetch('/opt-out/' + id, {method:'POST'});
-    }catch(e){}
-  }
-</script>
 {% endblock %}
